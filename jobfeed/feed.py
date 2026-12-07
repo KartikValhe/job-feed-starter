@@ -42,7 +42,28 @@ def dedupe(jobs):
             out.append(j)
     return out
 
-def fresher_feed(jobs):
+def _feed(jobs, fresher_only):
+    """Shared cleaning step: optional fresher filter, then dedupe, then normalize the city."""
     # Filter first, then dedupe: otherwise a non-fresher copy seen first would hide a fresher one.
-    freshers = [j for j in jobs if is_fresher(j)]
-    return [dict(j, city=normalize_city(j.get("city"))) for j in dedupe(freshers)]
+    if fresher_only:
+        jobs = [j for j in jobs if is_fresher(j)]
+    # dict(j, ...) makes a copy, so the caller's list and dicts are never modified.
+    return [dict(j, city=normalize_city(j.get("city"))) for j in dedupe(jobs)]
+
+def fresher_feed(jobs):
+    return _feed(jobs, fresher_only=True)
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Clean feed filtered by city and title text, newest first."""
+    out = _feed(jobs, fresher_only)
+    # Cities are already normalized in `out`, so normalize the query the same way.
+    # None, "" or whitespace means no city filter. "Remote" is just another city value.
+    wanted = normalize_city(city)
+    if wanted:
+        out = [j for j in out if j["city"].lower() == wanted.lower()]
+    # Case-insensitive substring match on the title; None or "" means no filter.
+    needle = _clean(role_contains).lower()
+    if needle:
+        out = [j for j in out if needle in _clean(j.get("title")).lower()]
+    # ISO dates (YYYY-MM-DD) sort correctly as text; a missing date goes last.
+    return sorted(out, key=lambda j: j.get("posted_on") or "", reverse=True)
