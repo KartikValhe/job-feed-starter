@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fresher Jobs</title>
+  <meta name="description" content="Entry-level and fresher job posts, filterable by city and title.">
+  <!-- Inline icon so browsers don't request /favicon.ico (a 404 on a static host) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%232457d6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Fresher Jobs</h1>
+    <p class="tagline">Entry-level roles, newest first.</p>
+  </header>
+
+  <main>
+    <!-- Filters: Enter key is handled in app.js, so the form never reloads the page -->
+    <form id="filters" class="filters" role="search" autocomplete="off">
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city">
+          <option value="">All cities</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q">Search job titles</label>
+        <input id="q" type="search" placeholder="e.g. analyst" enterkeyhint="search">
+      </div>
+    </form>
+
+    <!-- Result count; aria-live so screen readers hear updates -->
+    <p id="count" class="count" role="status" aria-live="polite"></p>
+
+    <!-- Loading / empty / error messages -->
+    <div id="state" class="state" hidden></div>
+
+    <ul id="jobs" class="jobs"></ul>
+  </main>
+</body>
+</html>

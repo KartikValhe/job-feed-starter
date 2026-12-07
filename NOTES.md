@@ -1,0 +1,10 @@
+# NOTES
+1. **Broke:** `normalize_city` looked up aliases with the case as typed, so "Bangalore", "Delhi" and "Gurgaon" never mapped (10 cities instead of 7). `min_years` took the last number, so "0-2 yrs" gave 2. `dedupe` compared raw strings, so "Data Analyst" and "DATA ANALYST" counted as different posts.
+2. **Hidden bug:** `fresher_feed` deduped before filtering, so a non-fresher first copy hid a fresher duplicate. Filtering first keeps 12 more fresher posts (164 → 176).
+3. **Changed:** lowercase alias lookup, lowest number in `min_years`, trimmed and lowercased dedupe key with the normalized city, filter before dedupe, safe handling of None and missing fields. Function names are unchanged.
+4. **Backend:** `search(jobs, city, role_contains, fresher_only)` matches cities and titles without caring about case, sorts newest first (ties by id) and never modifies its input. `GET /jobs?city=&q=` (FastAPI) returns `{"count", "jobs"}`.
+5. **Frontend:** a mobile-first static page (plain HTML/CSS/JS, no framework) on Vercel calls the Render API. It shows the fresher feed with a city filter, a debounced search box, and loading, empty and error states.
+6. **Limit:** `tests/test_feed.py` uses a relative import, so `pytest -q` fails at collection in this layout. I left tests/ untouched and confirmed the 3 tests pass in a scratch copy run as a package.
+7. **Limit:** the dedupe key (company, title, city) can merge posts that differ only in experience. `fresher_only=False` returns 231 posts, not 325. `min_years` ignores "months" (not in the data). On Render's free plan, the first load after it has been idle takes about a minute.
+8. **Threw away:** adding the cleaned URL to the dedupe key (goes beyond the docstring), workarounds for the import error inside the repo, and a JS framework (not needed for one page).
+9. **Live:** page at https://YOUR-SITE.vercel.app · API at https://YOUR-APP.onrender.com/jobs?city=Pune&q=analyst · Built with Claude Code; I reviewed every diff, and the prompts are in the form.
