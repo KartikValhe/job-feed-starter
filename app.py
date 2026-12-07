@@ -17,7 +17,7 @@ app = FastAPI(title="Job feed")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])  # HEAD too: some health checkers use it
 def health():
     return {"status": "ok", "jobs_loaded": len(JOBS)}
 

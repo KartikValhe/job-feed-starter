@@ -1,10 +1,14 @@
 """Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
 import json, re
+from pathlib import Path
 
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
-def load(path="data/jobs.json"):
-    with open(path) as f:
+# Default data file, resolved from this file's location so load() works from any folder.
+DEFAULT_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "jobs.json"
+
+def load(path=DEFAULT_DATA_PATH):
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 def _clean(text):
@@ -66,4 +70,5 @@ def search(jobs, city=None, role_contains=None, fresher_only=True):
     if needle:
         out = [j for j in out if needle in _clean(j.get("title")).lower()]
     # ISO dates (YYYY-MM-DD) sort correctly as text; a missing date goes last.
-    return sorted(out, key=lambda j: j.get("posted_on") or "", reverse=True)
+    # id breaks ties on the same date, so same-date posts always come back in a fixed order.
+    return sorted(out, key=lambda j: (j.get("posted_on") or "", j.get("id") or ""), reverse=True)
