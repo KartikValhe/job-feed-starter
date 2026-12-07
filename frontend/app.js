@@ -1,7 +1,7 @@
 "use strict";
 
 // Set this to your deployed API (e.g. on Render). Used everywhere except localhost.
-const API_BASE = "https://YOUR-APP.onrender.com";
+const API_BASE = "https://job-feed-starter-awtq.onrender.com";
 
 // On localhost (or when opened as a file) talk to the local uvicorn server instead.
 const IS_LOCAL = ["localhost", "127.0.0.1", ""].includes(location.hostname);
